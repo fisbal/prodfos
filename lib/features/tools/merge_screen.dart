@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/platform/app_files.dart';
 import '../../core/services/pdf_service.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/pdf_password_dialog.dart';
 
 class MergeScreen extends StatefulWidget {
   const MergeScreen({super.key});
@@ -27,7 +28,9 @@ class _MergeScreenState extends State<MergeScreen> {
     final added = <_FileEntry>[];
     for (final f in result.files) {
       final path = await AppFiles.fromPicked(f);
-      if (path != null) added.add(_FileEntry(path: path, name: f.name, size: f.size));
+      if (path == null || !mounted) continue;
+      if (!await ensurePdfUnlocked(context, path)) continue;
+      added.add(_FileEntry(path: path, name: f.name, size: f.size));
     }
     if (mounted) setState(() => _files.addAll(added));
   }

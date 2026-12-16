@@ -11,6 +11,7 @@ import '../../core/services/pdf_edit_service.dart';
 import 'page_canvas_screen.dart';
 import 'page_organizer_screen.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/pdf_password_dialog.dart';
 import '../../core/widgets/save_name_dialog.dart';
 
 class EditorScreen extends StatefulWidget {
@@ -68,7 +69,12 @@ class _EditorScreenState extends State<EditorScreen> {
 
   Future<void> _load() async {
     try {
-      final b = await AppFiles.readBytes(widget.filePath);
+      final b = await openPdfWithPassword(context, widget.filePath);
+      if (!mounted) return;
+      if (b == null) {
+        setState(() => _error = tr('This PDF is protected by a password.'));
+        return;
+      }
       setState(() => _bytes = b);
     } catch (e) {
       setState(() => _error = tr('Could not open file:\n{e}', {'e': e}));

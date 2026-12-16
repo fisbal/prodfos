@@ -18,6 +18,7 @@ import 'print_panel.dart';
 import '../../core/platform/pdfjs_copy.dart';
 import '../../core/services/xfa_detector.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/pdf_password_dialog.dart';
 
 /// PDF viewer with two engines:
 ///  • Standard engine (Syncfusion) — fast reading, search, night mode, DocMind.
@@ -46,6 +47,7 @@ class _ViewerScreenState extends State<ViewerScreen> {
   bool _nightMode = false;
   bool _isLoading = true;
   String? _errorMessage;
+  bool _locked = false;
   bool _isXfa = false;
   bool _formsEngine = false;
   bool _isScanned = false;
@@ -62,7 +64,16 @@ class _ViewerScreenState extends State<ViewerScreen> {
 
   Future<void> _load() async {
     try {
-      final bytes = widget.bytes ?? await AppFiles.readBytes(widget.filePath);
+      final raw = widget.bytes ?? await AppFiles.readBytes(widget.filePath);
+      if (!mounted) return;
+      // Password-protected PDF: ask for the password (Martin, 2026-12-16).
+      final opened = await openPdfWithPassword(context, widget.filePath, bytes: raw);
+      if (!mounted) return;
+      if (opened == null) {
+        setState(() { _isLoading = false; _locked = true; _errorMessage = tr('This PDF is protected by a password.'); });
+        return;
+      }
+      final bytes = opened;
       final xfa = XfaDetector.isXfa(bytes) || _looksLikeXfaPlaceholder(bytes);
       if (!mounted) return;
       setState(() {
@@ -244,6 +255,12 @@ class _ViewerScreenState extends State<ViewerScreen> {
         const SizedBox(height: 20),
         Wrap(spacing: 12, runSpacing: 8, alignment: WrapAlignment.center, children: [
           OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('Go Back'))),
+          if (_locked)
+            FilledButton.icon(
+              onPressed: () { setState(() { _errorMessage = null; _locked = false; _isLoading = true; }); _load(); },
+              icon: const Icon(Icons.lock_open_rounded, size: 18),
+              label: Text(tr('Enter the password')),
+            ),
           if (_bytes != null)
             FilledButton.icon(
               onPressed: () => setState(() { _errorMessage = null; _formsEngine = true; }),
