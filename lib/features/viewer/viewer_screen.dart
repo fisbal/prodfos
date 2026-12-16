@@ -19,6 +19,7 @@ import '../../core/platform/pdfjs_copy.dart';
 import '../../core/services/xfa_detector.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/widgets/pdf_password_dialog.dart';
+import '../../core/services/pdf_lock.dart';
 
 /// PDF viewer with two engines:
 ///  • Standard engine (Syncfusion) — fast reading, search, night mode, DocMind.
@@ -355,6 +356,7 @@ class _ViewerScreenState extends State<ViewerScreen> {
               case 'bookmark': _viewerKey.currentState?.openBookmarkView();
               case 'share': AppFiles.share(widget.filePath);
               case 'print': _print();
+              case 'password': context.push('/tools/password?path=${Uri.encodeComponent(widget.filePath)}');
             }
           },
           itemBuilder: (_) => [
@@ -366,6 +368,9 @@ class _ViewerScreenState extends State<ViewerScreen> {
             ],
             PopupMenuItem(value: 'print', child: Text(tr('Print (Ctrl+P)'))),
             PopupMenuItem(value: 'share', child: Text(AppFiles.isWeb ? tr('Download') : tr('Share'))),
+            if (!_formsEngine)
+              PopupMenuItem(value: 'password', child: Text(PdfLock.wasLocked(widget.filePath)
+                  ? tr('Change or remove the password') : tr('Protect with a password'))),
           ],
           child: Key3D(icon: Icons.more_vert_rounded, size: 36,
               onTap: () => _menuKey.currentState?.showButtonMenu()),

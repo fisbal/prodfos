@@ -17,6 +17,7 @@ import 'features/tools/extract_text_screen.dart';
 import 'features/tools/images_to_pdf_screen.dart';
 import 'features/tools/text_to_pdf_screen.dart';
 import 'features/tools/scan_to_pdf_screen.dart';
+import 'features/tools/password_screen.dart';
 import 'features/editor/editor_screen.dart';
 import 'core/l10n/l10n.dart';
 
@@ -62,6 +63,7 @@ class _ProDFOSAppState extends State<ProDFOSApp> {
       GoRoute(path: '/tools/images-to-pdf', builder: (_, __) => const ImagesToPdfScreen()),
       GoRoute(path: '/tools/text-to-pdf', builder: (_, __) => const TextToPdfScreen()),
       GoRoute(path: '/tools/scan', builder: (_, __) => const ScanToPdfScreen()),
+      GoRoute(path: '/tools/password', builder: (_, state) => PasswordScreen(path: state.uri.queryParameters['path'])),
       GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
     ],
   );

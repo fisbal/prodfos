@@ -119,6 +119,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       (Scene.extract, tr('Extract Text'), tr('Pull all text to .txt'), '/tools/extract-text'),
       (Scene.images, tr('Images to PDF'), tr('Photos into a document'), '/tools/images-to-pdf'),
       (Scene.text, tr('Text to PDF'), tr('Type it, save it'), '/tools/text-to-pdf'),
+      (Scene.lock, tr('Password'), tr('Lock a PDF, or remove its password'), '/tools/password'),
     ];
 
     return Scaffold(
