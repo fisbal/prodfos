@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/platform/app_files.dart';
 import '../../core/services/pdf_service.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/widgets/pdf_password_dialog.dart';
 
 class SplitScreen extends StatefulWidget {
   const SplitScreen({super.key});
@@ -28,6 +29,7 @@ class _SplitScreenState extends State<SplitScreen> {
     if (result == null || result.files.isEmpty) return;
     final picked = await AppFiles.fromPicked(result.files.first);
     if (picked == null || !mounted) return;
+    if (!await ensurePdfUnlocked(context, picked) || !mounted) return;
 
     setState(() => _isProcessing = true);
     try {

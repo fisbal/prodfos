@@ -1,6 +1,15 @@
 // ProDFOS texts in French, Spanish, Portuguese and German, keyed by the English text in the code (see l10n.dart).
 // Add a line here for every new tr('…') text; a missing line shows the English.
 const Map<String, List<String>> strings = {
+  'Password required': ['Mot de passe requis', 'Se requiere contraseña', 'Senha necessária', 'Passwort erforderlich'],
+  '“{name}” is protected. Enter its password to open it.': ['« {name} » est protégé. Entrez son mot de passe pour l\'ouvrir.', '«{name}» está protegido. Escriba su contraseña para abrirlo.', '“{name}” está protegido. Digite a senha para abri-lo.', '„{name}“ ist geschützt. Geben Sie das Passwort ein, um es zu öffnen.'],
+  'Password': ['Mot de passe', 'Contraseña', 'Senha', 'Passwort'],
+  'Wrong password. Try again.': ['Mot de passe incorrect. Réessayez.', 'Contraseña incorrecta. Inténtelo de nuevo.', 'Senha incorreta. Tente novamente.', 'Falsches Passwort. Bitte erneut versuchen.'],
+  'Show': ['Afficher', 'Mostrar', 'Mostrar', 'Anzeigen'],
+  'Hide': ['Masquer', 'Ocultar', 'Ocultar', 'Ausblenden'],
+  'The file is not changed. The password is only used to open it.': ['Le fichier n\'est pas modifié. Le mot de passe sert seulement à l\'ouvrir.', 'El archivo no se modifica. La contraseña solo sirve para abrirlo.', 'O arquivo não é alterado. A senha serve apenas para abri-lo.', 'Die Datei wird nicht verändert. Das Passwort dient nur zum Öffnen.'],
+  'This PDF is protected by a password.': ['Ce PDF est protégé par un mot de passe.', 'Este PDF está protegido con contraseña.', 'Este PDF está protegido por senha.', 'Dieses PDF ist passwortgeschützt.'],
+  'Enter the password': ['Entrer le mot de passe', 'Escribir la contraseña', 'Digitar a senha', 'Passwort eingeben'],
   'Page {n} of {total}': ['Page {n} sur {total}', 'Página {n} de {total}', 'Página {n} de {total}', 'Seite {n} von {total}'],
   'Your printer settings are kept for this printer': ['Vos réglages sont gardés pour cette imprimante', 'Sus ajustes se guardan para esta impresora', 'Suas configurações ficam guardadas para esta impressora', 'Ihre Einstellungen werden für diesen Drucker gespeichert'],
   'Paper, quality and two-sided: open the printer preferences once, ProDFOS keeps them': ['Papier, qualité et recto verso : ouvrez une fois les préférences de l\'imprimante, ProDFOS les garde', 'Papel, calidad y doble cara: abra una vez las preferencias de la impresora, ProDFOS las guarda', 'Papel, qualidade e frente e verso: abra uma vez as preferências da impressora, o ProDFOS as guarda', 'Papier, Qualität und beidseitig: Druckereinstellungen einmal öffnen, ProDFOS merkt sie sich'],

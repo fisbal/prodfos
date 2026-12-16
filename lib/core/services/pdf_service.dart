@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import '../platform/app_files.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sync_pdf;
 import '../l10n/l10n.dart';
+import 'pdf_lock.dart';
 
 /// Result of a PDF operation — holds output path and metadata.
 class PdfResult {
@@ -81,7 +82,7 @@ class PdfService extends ChangeNotifier {
 
       for (int i = 0; i < filePaths.length; i++) {
         _setStatus(tr('Processing file {i} of {n}...', {'i': i + 1, 'n': filePaths.length}));
-        final bytes = await AppFiles.readBytes(filePaths[i]);
+        final bytes = await PdfLock.read(filePaths[i]);
         final sourceDoc = sync_pdf.PdfDocument(inputBytes: bytes);
 
         // Copy each page from source to merged document
@@ -128,7 +129,7 @@ class PdfService extends ChangeNotifier {
     _setStatus(tr('Splitting PDF...'));
 
     try {
-      final bytes = await AppFiles.readBytes(filePath);
+      final bytes = await PdfLock.read(filePath);
       final sourceDoc = sync_pdf.PdfDocument(inputBytes: bytes);
       final newDoc = sync_pdf.PdfDocument();
 
@@ -168,7 +169,7 @@ class PdfService extends ChangeNotifier {
 
   /// Get page count of a PDF file
   Future<int> getPageCount(String filePath) async {
-    final bytes = await AppFiles.readBytes(filePath);
+    final bytes = await PdfLock.read(filePath);
     final doc = sync_pdf.PdfDocument(inputBytes: bytes);
     final count = doc.pages.count;
     doc.dispose();
@@ -182,7 +183,7 @@ class PdfService extends ChangeNotifier {
     _setStatus(tr('Extracting text...'));
 
     try {
-      final bytes = await AppFiles.readBytes(filePath);
+      final bytes = await PdfLock.read(filePath);
       final doc = sync_pdf.PdfDocument(inputBytes: bytes);
       final buffer = StringBuffer();
 
@@ -235,7 +236,7 @@ class PdfService extends ChangeNotifier {
       for (int i = 0; i < imagePaths.length; i++) {
         _setStatus(tr('Adding image {i} of {n}...', {'i': i + 1, 'n': imagePaths.length}));
         // Original bytes are embedded as-is — no re-compression
-        final imageBytes = await AppFiles.readBytes(imagePaths[i]);
+        final imageBytes = await PdfLock.read(imagePaths[i]);
         final image = sync_pdf.PdfBitmap(imageBytes);
 
         final isLandscape = image.width > image.height;
