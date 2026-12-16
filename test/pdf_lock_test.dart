@@ -26,4 +26,20 @@ void main() {
       doc.dispose();
     });
   }
+
+  test('protect: the copy asks for the new password and opens with it', () {
+    final locked = PdfLock.protect(plain, 'abcd1234');
+    expect(PdfLock.needsPassword(locked), isTrue);
+    expect(PdfLock.unlock(locked, 'nope'), isNull);
+    final open = PdfLock.unlock(locked, 'abcd1234');
+    expect(open, isNotNull);
+    expect(PdfLock.needsPassword(open!), isFalse);
+  });
+
+  test('change: an unlocked PDF can get a new password', () {
+    final open = PdfLock.unlock(aes, 'prodfos')!;
+    final relocked = PdfLock.protect(open, 'nouveau');
+    expect(PdfLock.unlock(relocked, 'prodfos'), isNull);
+    expect(PdfLock.unlock(relocked, 'nouveau'), isNotNull);
+  });
 }

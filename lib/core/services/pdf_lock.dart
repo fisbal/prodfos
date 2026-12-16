@@ -39,6 +39,23 @@ class PdfLock {
     }
   }
 
+  /// The same PDF, which now asks for [password] to open (AES 256-bit, the
+  /// strongest kind; Adobe Reader and every recent reader open it).
+  static Uint8List protect(Uint8List bytes, String password) {
+    final doc = PdfDocument(inputBytes: bytes);
+    try {
+      doc.security.algorithm = PdfEncryptionAlgorithm.aesx256Bit;
+      doc.security.userPassword = password;
+      doc.security.ownerPassword = password;
+      return Uint8List.fromList(doc.saveSync());
+    } finally {
+      doc.dispose();
+    }
+  }
+
+  /// True when [path] was opened with a password in this session.
+  static bool wasLocked(String path) => _unlocked.containsKey(path);
+
   /// Keeps the unlocked copy of [path] for this session.
   static void remember(String path, Uint8List unlocked) => _unlocked[path] = unlocked;
 

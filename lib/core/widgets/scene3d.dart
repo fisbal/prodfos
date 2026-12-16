@@ -17,7 +17,7 @@ import '../theme/app_theme.dart';
 // ══════════════════════════════════════════════════════════════════
 
 /// The miniature scenes available for tiles.
-enum Scene { edit, merge, split, tools, scan, extract, images, text, ai, open }
+enum Scene { edit, merge, split, tools, scan, extract, images, text, ai, open, lock }
 
 // ── Tilt + press physics ─────────────────────────────────────────
 class Tilt3D extends StatefulWidget {
@@ -467,6 +467,7 @@ class _ScenePainter extends CustomPainter {
       case Scene.images: _images(canvas, size); break;
       case Scene.text: _text(canvas, size); break;
       case Scene.open: _open(canvas, size); break;
+      case Scene.lock: _lock(canvas, size); break;
       case Scene.ai: break;
     }
   }
@@ -676,6 +677,37 @@ class _ScenePainter extends CustomPainter {
     final z = 0.15 + 0.12 * (0.5 + 0.5 * wave());
     _shadow(c, iso, 0, 0, 1.0, 1.3, z: z);
     _page(c, iso, 0, 0, z, tint: const Color(0xFFFFF4D6));
+  }
+
+  /// A page with a gold padlock resting on it; the shackle closes and opens.
+  void _lock(Canvas c, Size size) {
+    final iso = _fit(size, 1.0, 1.3, lift: 1.0);
+    _shadow(c, iso, 0, 0, 1.0, 1.3);
+    _page(c, iso, 0, 0, 0, rows: 4);
+    const bx = 0.28, by = 0.40, bw = 0.44, bd = 0.34, bz = 0.05, bh = 0.36;
+    final open = (0.5 + 0.5 * wave()).clamp(0.0, 1.0) * 0.12;
+    // shackle: an arch above the body, lifted a little when open
+    final top = bz + bh;
+    final left = iso.p(bx + 0.09, by + bd / 2, top);
+    final right = iso.p(bx + bw - 0.09, by + bd / 2, top + open);
+    final peak = iso.p(bx + bw / 2, by + bd / 2, top + 0.34 + open / 2);
+    final arch = Path()
+      ..moveTo(left.dx, left.dy)
+      ..cubicTo(left.dx, peak.dy, right.dx, peak.dy, right.dx, right.dy);
+    c.drawPath(arch, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(2.0, iso.s * 0.07)
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(colors: [const Color(0xFFE9E3D6), const Color(0xFF8C8778)])
+          .createShader(Rect.fromPoints(left, right)));
+    _box(c, iso, bx, by, bz, bw, bd, bh, top: accent, topEnd: Color.lerp(accent, Colors.white, 0.25));
+    // keyhole on the front (+y) face
+    final k = iso.p(bx + bw / 2, by + bd, bz + bh * 0.55);
+    c.drawCircle(k, math.max(1.5, iso.s * 0.035), Paint()..color = const Color(0xFF2A2116));
+    c.drawLine(k, k + Offset(0, iso.s * 0.08), Paint()
+      ..color = const Color(0xFF2A2116)
+      ..strokeWidth = math.max(1.2, iso.s * 0.03)
+      ..strokeCap = StrokeCap.round);
   }
 
   void _sparkle(Canvas c, Offset at, double r) {
